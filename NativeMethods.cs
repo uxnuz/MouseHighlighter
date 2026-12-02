@@ -1,7 +1,6 @@
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Interop;
-using System.Windows.Media;
 
 namespace MouseHighlighter;
 
@@ -99,17 +98,26 @@ internal static class NativeMethods
             style | WS_EX_TRANSPARENT | WS_EX_LAYERED | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE);
     }
 
+    [StructLayout(LayoutKind.Sequential)]
+    private struct RECT { public int Left, Top, Right, Bottom; }
+
+    [DllImport("user32.dll")]
+    private static extern bool GetWindowRect(IntPtr hWnd, out RECT lpRect);
+
     /// <summary>
-    /// 창의 중심을 화면 좌표(물리 픽셀) 위치에 맞추고 맨 위로 올립니다.
+    /// 창의 중심을 화면 좌표(물리 픽셀) 위치에 맞추고 맨 위로 올립니다. 이미 그 자리에 있으면 아무것도 하지 않습니다.
     /// WPF의 Left/Top은 DIP 단위라서 모니터 배율(125%, 150% 등)이 섞이면 어긋나므로,
-    /// 커서 좌표와 같은 물리 픽셀 단위로 직접 옮깁니다. 매번 맨 위로 올려서 작업 표시줄 등에 가려지지 않게 합니다.
+    /// 커서 좌표와 같은 물리 픽셀 단위로 직접 옮깁니다.
+    /// 위치와 크기는 계산값이 아니라 Windows에서 실제 창 상태를 읽어 비교합니다. 그래야 절전 복귀, 모니터 재연결,
+    /// 배율 변경 등으로 Windows가 창을 옮기거나 크기를 바꿔도 다음 호출에서 바로 제자리로 돌아옵니다.
     /// </summary>
     public static void CenterWindowAt(Window window, int screenX, int screenY)
     {
         var hwnd = new WindowInteropHelper(window).Handle;
-        DpiScale dpi = VisualTreeHelper.GetDpi(window);
-        int w = (int)Math.Round(window.Width * dpi.DpiScaleX);   // DIP → 물리 픽셀
-        int h = (int)Math.Round(window.Height * dpi.DpiScaleY);
-        SetWindowPos(hwnd, HWND_TOPMOST, screenX - w / 2, screenY - h / 2, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
+        if (!GetWindowRect(hwnd, out RECT r)) return;
+        int x = screenX - (r.Right - r.Left) / 2;
+        int y = screenY - (r.Bottom - r.Top) / 2;
+        if (r.Left == x && r.Top == y) return;   // 이미 제자리
+        SetWindowPos(hwnd, HWND_TOPMOST, x, y, 0, 0, SWP_NOSIZE | SWP_NOACTIVATE);
     }
 }

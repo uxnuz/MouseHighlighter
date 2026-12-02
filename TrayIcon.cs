@@ -16,7 +16,7 @@ internal static class TrayIcon
     public static Icon CreateFromArrowCursor()
     {
         // 커서 파일에서 큰 크기로 다시 불러와야 줄였을 때 깔끔합니다
-        IntPtr arrow = NativeMethods.LoadCursor(IntPtr.Zero, NativeMethods.IDC_ARROW);
+        IntPtr arrow = NativeMethods.LoadCursor(IntPtr.Zero, (IntPtr)NativeMethods.IDC_ARROW);
         IntPtr hCursor = NativeMethods.CopyImage(arrow, NativeMethods.IMAGE_CURSOR, 128, 128,
             NativeMethods.LR_COPYFROMRESOURCE);
         if (hCursor == IntPtr.Zero)

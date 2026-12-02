@@ -12,9 +12,9 @@
 ## 사용하는 분께
 
 ### 실행
-> GitHub에서 받는 경우: 오른쪽의 **Releases** 에서 `MouseHighlighter.exe` 를 내려받으세요. exe는 용량(약 72MB) 때문에 코드와 따로 올려 두었습니다.
+> GitHub에서 받는 경우: 오른쪽의 **Releases** 에서 `MouseHighlighter.exe` 를 내려받으세요.
 
-1. 폴더 맨 위에 있는 **`MouseHighlighter.exe`** 를 더블클릭합니다. 설치할 필요가 없고, .NET도 따로 설치하지 않아도 됩니다.
+1. 폴더 맨 위에 있는 **`MouseHighlighter.exe`**(약 150KB)를 더블클릭합니다. 설치할 필요가 없습니다. Windows 10(1903 이상)과 11에 기본으로 들어 있는 .NET Framework 4.8로 실행됩니다.
 2. 처음 실행할 때 "Windows의 PC 보호" 창이 뜨면 **추가 정보 → 실행** 을 누르세요. 코드 서명이 안 된 프로그램이라서 뜨는 경고입니다.
 3. 작업 표시줄 오른쪽 트레이에 화살표 모양 아이콘이 생깁니다. 아이콘이 안 보이면 `^`(숨겨진 아이콘)를 눌러 보세요.
 
@@ -51,7 +51,7 @@
 | [docs/수정-가이드.md](docs/수정-가이드.md) | 자주 하는 수정 방법, 빌드·배포, 문제 해결, 알려진 제한 사항 |
 
 ### 빠른 시작
-- 필요한 것: [.NET SDK 10](https://dotnet.microsoft.com/download) 이상. Visual Studio 2022 이상이나 VS Code를 쓰면 편하지만 꼭 필요하지는 않습니다.
+- 필요한 것: [.NET SDK](https://dotnet.microsoft.com/download) (8 이상, 빌드 도구로만 씀). 앱 자체는 .NET Framework 4.8용으로 만들어집니다. Visual Studio 2022 이상이나 VS Code를 쓰면 편하지만 꼭 필요하지는 않습니다.
 - **코드를 고친 뒤 `exe 다시 만들기.bat` 을 더블클릭**하면 폴더 맨 위의 `MouseHighlighter.exe` 가 새로 만들어집니다.
 - 개발 중에 빠르게 실행해 보려면:
   ```bash

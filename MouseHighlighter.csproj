@@ -2,7 +2,10 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net10.0-windows</TargetFramework>
+    <!-- Windows 10(1903 이상)/11에 기본으로 들어 있는 .NET Framework 4.8을 씁니다.
+         런타임을 exe에 넣지 않아도 되어 exe가 수백 KB로 작고, 받는 사람이 따로 설치할 것도 없습니다. -->
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UseWPF>true</UseWPF>
@@ -19,10 +22,15 @@
     <!-- WPF와 이름이 겹치지 않도록 WinForms 전역 using은 뺍니다 -->
     <Using Remove="System.Windows.Forms" />
     <Using Remove="System.Drawing" />
+    <Using Remove="System.Net.Http" />
+    <!-- 설정 파일(JSON) 읽기/쓰기: .NET Framework에 기본으로 들어 있는 JavaScriptSerializer -->
+    <Reference Include="System.Web.Extensions" />
+    <Reference Include="System.Web" />   <!-- System.Web.Extensions가 의존. 없으면 XAML 빌드 단계(MC1000)가 실패 -->
+
   </ItemGroup>
 
   <!-- 공유용 exe(Share 프로필)를 만들면 폴더 맨 위로 복사해서 바로 찾을 수 있게 -->
-  <Target Name="CopyExeToRoot" AfterTargets="Publish" Condition="'$(PublishSingleFile)' == 'true'">
+  <Target Name="CopyExeToRoot" AfterTargets="Publish" Condition="'$(PublishProfile)' == 'Share'">
     <Copy SourceFiles="$(PublishDir)$(AssemblyName).exe" DestinationFolder="$(MSBuildProjectDirectory)" />
   </Target>
 

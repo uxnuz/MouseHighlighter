@@ -1,5 +1,5 @@
 using System.IO;
-using System.Text.Json;
+using System.Web.Script.Serialization;
 using System.Windows.Media;
 
 namespace MouseHighlighter;
@@ -32,7 +32,6 @@ public sealed class Settings
     public double CircleDiameter { get; set; } = 60;          // 원 지름 (DIP, 100% 배율 기준 픽셀)
     public double CircleOpacity { get; set; } = 0.3;          // 0 = 안 보임, 1 = 불투명 (테두리는 이보다 진하게)
     public double CircleBorderThickness { get; set; } = 2;
-    public int CursorUpdateIntervalMs { get; set; } = 33;     // 커서 위치 확인 간격 (33ms ≈ 초당 30회)
 
     // ── 클릭 효과 (물결) ──────────────────────────
     public bool ClickEffectEnabled { get; set; } = true;      // 끄면 마우스 훅도 해제
@@ -50,7 +49,7 @@ public sealed class Settings
         Color c;
         try { c = (Color)ColorConverter.ConvertFromString(hex); }
         catch { c = Colors.Yellow; }
-        c.A = (byte)Math.Round(Math.Clamp(opacity, 0, 1) * 255);
+        c.A = (byte)Math.Round(Math.Max(0, Math.Min(1, opacity)) * 255);
         return c;
     }
 
@@ -67,7 +66,8 @@ public sealed class Settings
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
+                // 기본 생성자로 만든 뒤 파일에 있는 항목만 덮어씀 → 파일에 없는 새 항목은 기본값 유지, 모르는 항목은 무시
+                return new JavaScriptSerializer().Deserialize<Settings>(File.ReadAllText(FilePath)) ?? new Settings();
         }
         catch
         {
@@ -82,7 +82,7 @@ public sealed class Settings
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(FilePath)!);
-            File.WriteAllText(FilePath, JsonSerializer.Serialize(Current, new JsonSerializerOptions { WriteIndented = true }));
+            File.WriteAllText(FilePath, new JavaScriptSerializer().Serialize(Current));
         }
         catch
         {

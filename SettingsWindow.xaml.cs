@@ -98,7 +98,7 @@ public partial class SettingsWindow : Window
             case Key.Down:
                 CommitNumberBox(box);
                 double step = Keyboard.Modifiers.HasFlag(ModifierKeys.Shift) ? 10 : 1;
-                slider.Value = Math.Clamp(slider.Value + (e.Key == Key.Up ? step : -step), slider.Minimum, slider.Maximum);
+                slider.Value = slider.Value + (e.Key == Key.Up ? step : -step);   // 범위 밖 값은 Slider가 알아서 끝 값으로 맞춤
                 box.SelectAll();
                 e.Handled = true;
                 break;
@@ -126,7 +126,7 @@ public partial class SettingsWindow : Window
         if (double.TryParse(text, NumberStyles.Float, CultureInfo.CurrentCulture, out double value))
         {
             // 범위를 벗어나면 가장 가까운 끝 값으로
-            slider.Value = Math.Clamp(Math.Round(value), slider.Minimum, slider.Maximum);
+            slider.Value = Math.Round(value);   // Slider가 Minimum~Maximum 밖의 값을 자동으로 끝 값으로 맞춤
         }
         // 잘못 입력했거나 범위를 벗어났으면 실제 적용된 값으로 다시 표시
         RefreshLabels();
